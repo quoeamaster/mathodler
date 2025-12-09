@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Addition Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-white h-screen flex flex-col items-center justify-center select-none">
+  <div class="flex flex-row items-center justify-center select-none">
+    <span id="question" class="text-7xl font-bold mb-12 flex gap-4">
+      <!-- Numbers rendered here -->
+    </span>
+
+    <span id="showAnswerBtn"
+      class="text-7xl font-bold ml-6 mb-12 flex gap-4">
+      =
+    </span>
+
+    <span id="answer" class="text-7xl font-bold ml-6 mb-12 flex gap-4"></span>
+    
+    <!-- <span id="nextLabel" class="text-3xl font-bold bg-blue-200 px-8 py-3 rounded-xl text-gray-700 hidden" style="position: absolute; top: 50%; right: 0;">
+      Next
+    </span> -->
+
+  </div>
+  <div class="flex flex-row items-center justify-center select-none">
+    <button id="nextBtn"
+      disabled
+      class="text-3xl px-8 py-3 rounded-xl bg-blue-500 text-white bg-gray-200 text-white">
+      Next
+    </button>
+  </div>
+
+  <script>
+    const colors = [
+      "text-red-500", "text-blue-500", "text-green-500", "text-yellow-500", 
+      "text-red-500", "text-blue-500", "text-green-500", "text-yellow-500", 
+      "text-red-500", "text-blue-500"];
+
+    const questionEl = document.getElementById("question");
+    const answerEl = document.getElementById("answer");
+    const showAnswerBtn = document.getElementById("showAnswerBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const correctSound = [new Audio('./resources/correct-00.wav'), new Audio('./resources/correct-01.wav')];
+    const wrongSound = [new Audio('./resources/wrong-00.wav')];
+
+    let a = 0, b = 0;
+    let previous = [0, 0];
+
+    function randomColor(i) {
+      //return colors[Math.floor(Math.random() * colors.length)];
+      return colors[i];
+    }
+
+    function playSound(type) {
+      let sound = null;
+      if (type == "correct") {
+        sound = correctSound[Math.floor(Math.random() * correctSound.length)];
+      } else if (type == "wrong") {
+        sound = wrongSound[Math.floor(Math.random() * wrongSound.length)];
+      }
+
+      sound.volume = 0.8;
+      sound.play();
+
+      setTimeout(() => {
+        sound.pause();
+        sound.currentTime = 0; // rewind so next click plays from start
+      }, 1000);
+    }
+
+    function generateQuestion() {
+      // for now [hard-code] everything
+      //a = Math.floor(Math.random() * 9) + 1;
+      a = 1;
+      b = Math.floor(Math.random() * 15) + 1;
+
+      // make sure not repeating the question so fast..
+      while (b == previous[1]) {
+        b = Math.floor(Math.random() * 15) + 1;
+      }
+      previous = [a, b];
+
+      questionEl.innerHTML = `
+        <span class="${randomColor(a)}">${a}</span>
+        <span class="${randomColor(0)}">+</span>
+        <span class="${randomColor(b%10)}">${b}</span>
+      `;
+      answerEl.innerHTML = `<span class="${randomColor((a + b)%10)}">??</span>`;
+      
+      nextBtn.disabled = true;
+      nextBtn.classList.remove("bg-blue-500", "text-white");
+      nextBtn.classList.add("bg-gray-200", "text-white");
+    }
+
+    showAnswerBtn.onclick = () => {
+      //answerEl.textContent = a + b;
+      answerEl.innerHTML = `
+        <span class="${randomColor((a + b)%10)}">${a + b}</span>
+      `;
+      if ((a+b) < 10) {
+        answerEl.innerHTML = `
+          <span class="${randomColor((a + b)%10)}">&nbsp;${a + b}&nbsp;</span>
+        `;
+      }
+      nextBtn.disabled = false;
+      nextBtn.classList.remove("bg-gray-200", "text-white");
+      nextBtn.classList.add("bg-blue-500", "text-white");
+
+      playSound("correct");
+    };
+
+    nextBtn.onclick = () => generateQuestion();
+    //nextLbl.onclick = () => generateQuestion();
+
+    // first question
+    generateQuestion();
+  </script>
+</body>
+</html>
